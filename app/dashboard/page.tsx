@@ -122,21 +122,21 @@ const initialProjects: Project[] = [
   { id: 3, title: "Neon Racer", mode: "video", model: "Kling v4 Flash", style: "Cyberpunk", duration: 5, resolution: "720p", audio: false, credits: 35, startAt: -1, endAt: 0, willFail: true, time: "4 days ago", gradient: "from-pink-500 to-fuchsia-600" },
 ];
 
-const navItems: { label: string; icon: string; view: View }[] = [
-  { label: "Dashboard", icon: "🏠", view: "dashboard" },
-  { label: "Text to Video", icon: "📝", view: "text" },
-  { label: "Image to Video", icon: "🖼️", view: "image" },
-  { label: "Video to Video", icon: "🎞️", view: "video" },
-  { label: "My Projects", icon: "📁", view: "projects" },
-  { label: "Templates", icon: "🧩", view: "templates" },
-  { label: "Subscriptions", icon: "💳", view: "subscriptions" },
-  { label: "Settings", icon: "⚙️", view: "settings" },
-  { label: "Help", icon: "❓", view: "help" },
+const navItems: { label: string; short: string; icon: string; view: View }[] = [
+  { label: "Dashboard", short: "Home", icon: "🏠", view: "dashboard" },
+  { label: "Text to Video", short: "Text", icon: "📝", view: "text" },
+  { label: "Image to Video", short: "Image", icon: "🖼️", view: "image" },
+  { label: "Video to Video", short: "Video", icon: "🎞️", view: "video" },
+  { label: "My Projects", short: "Projects", icon: "📁", view: "projects" },
+  { label: "Templates", short: "Templates", icon: "🧩", view: "templates" },
+  { label: "Subscriptions", short: "Plans", icon: "💳", view: "subscriptions" },
+  { label: "Settings", short: "Settings", icon: "⚙️", view: "settings" },
+  { label: "Help", short: "Help", icon: "❓", view: "help" },
 ];
 
-const field = "w-full rounded-xl border border-white/15 bg-black/50 px-4 py-3 text-white placeholder-gray-500 outline-none focus:border-fuchsia-400";
+const field = "w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2.5 text-sm text-white placeholder-gray-500 outline-none focus:border-fuchsia-400 md:px-4 md:py-3 md:text-base";
 const chip = (on: boolean, grad = "from-purple-600 to-fuchsia-600") =>
-  `rounded-full px-3 py-2 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-40 md:px-4 ${
+  `rounded-full px-3 py-1.5 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-40 md:px-4 md:py-2 ${
     on ? `bg-gradient-to-r ${grad} text-white shadow-lg` : "bg-white/10 text-gray-200 hover:bg-white/20"
   }`;
 
@@ -160,8 +160,8 @@ const defaultForm = (mode: Mode): Form => {
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-black/30 p-4 md:p-5">
-      <p className="mb-3 text-xs font-extrabold uppercase tracking-wider text-fuchsia-300 md:text-sm">{title}</p>
+    <div className="rounded-2xl border border-white/10 bg-black/30 p-3 md:p-5">
+      <p className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-fuchsia-300 md:mb-3 md:text-sm">{title}</p>
       {children}
     </div>
   );
@@ -184,7 +184,6 @@ export default function DashboardPage() {
   const [message, setMessage] = useState("");
   const [settings, setSettings] = useState({ name: "Creator", emailNotify: true, autoCaptions: true });
 
-  // Timer: sirf callbacks mein state update hota hai
   useEffect(() => {
     const boot = setTimeout(() => {
       const t = Date.now();
@@ -202,7 +201,6 @@ export default function DashboardPage() {
   const expired = expiresAt !== null && now > expiresAt;
   const validLeft = expiresAt !== null ? Math.max(0, expiresAt - now) : 0;
 
-  // Credits time se derive hote hain: failed video ke credits apne aap wapas
   const creditsUsed = projects
     .filter((x) => x.startAt >= cycleStart && statusOf(x, now) !== "failed")
     .reduce((s, x) => s + x.credits, 0);
@@ -337,7 +335,7 @@ export default function DashboardPage() {
   const statusText = (s: Status) => (s === "done" ? "✅ Completed" : s === "failed" ? "❌ Failed" : "⏳ Processing");
 
   const renderStats = () => (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+    <div className="grid grid-cols-3 gap-2 md:grid-cols-3 md:gap-4 xl:grid-cols-6">
       {[
         { label: "Total Videos", value: totalVideos, color: "text-white" },
         { label: "Completed", value: completed, color: "text-emerald-300" },
@@ -346,21 +344,21 @@ export default function DashboardPage() {
         { label: "Credits Used", value: creditsUsed, color: "text-fuchsia-300" },
         { label: "Credits Left", value: credits, color: "text-cyan-300" },
       ].map((s) => (
-        <div key={s.label} className="rounded-2xl border border-white/10 bg-black/30 p-3 md:p-4">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 md:text-xs">{s.label}</p>
-          <p className={`mt-2 text-xl font-extrabold md:text-2xl ${s.color}`}>{s.value}</p>
+        <div key={s.label} className="rounded-xl border border-white/10 bg-black/30 p-2 md:rounded-2xl md:p-4">
+          <p className="text-[9px] font-bold uppercase leading-tight tracking-wider text-gray-400 md:text-xs">{s.label}</p>
+          <p className={`mt-1 text-lg font-extrabold md:mt-2 md:text-2xl ${s.color}`}>{s.value}</p>
         </div>
       ))}
     </div>
   );
 
   const renderPlanBoxes = () => (
-    <div className="grid gap-4 md:grid-cols-2 md:gap-5">
-      <div className="rounded-3xl border border-amber-400/40 bg-gradient-to-br from-amber-500/20 to-orange-600/5 p-5 md:p-6">
-        <p className="text-sm font-bold uppercase tracking-wider text-amber-300">Free Plan</p>
-        <p className="mt-2 text-3xl font-extrabold">{plan === "free" ? credits : 0} <span className="text-base text-gray-300">credits</span></p>
-        <p className="mt-2 text-sm text-gray-200">50 credits • Valid for 1 day • No daily reset</p>
-        <p className="mt-3 text-sm font-bold">
+    <div className="grid gap-3 md:grid-cols-2 md:gap-5">
+      <div className="rounded-2xl border border-amber-400/40 bg-gradient-to-br from-amber-500/20 to-orange-600/5 p-4 md:rounded-3xl md:p-6">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-amber-300 md:text-sm">Free Plan</p>
+        <p className="mt-1 text-2xl font-extrabold md:mt-2 md:text-3xl">{plan === "free" ? credits : 0} <span className="text-xs text-gray-300 md:text-base">credits</span></p>
+        <p className="mt-1 text-xs text-gray-200 md:mt-2 md:text-sm">50 credits • Valid for 1 day • No daily reset</p>
+        <p className="mt-2 text-xs font-bold md:mt-3 md:text-sm">
           {plan !== "free" ? (
             <span className="text-gray-400">Inactive (a paid plan is active)</span>
           ) : expired ? (
@@ -371,27 +369,23 @@ export default function DashboardPage() {
         </p>
       </div>
 
-      <div className="rounded-3xl border border-fuchsia-400/40 bg-gradient-to-br from-fuchsia-500/20 to-purple-700/5 p-5 md:p-6">
-        <p className="text-sm font-bold uppercase tracking-wider text-fuchsia-300">Paid Plan</p>
+      <div className="rounded-2xl border border-fuchsia-400/40 bg-gradient-to-br from-fuchsia-500/20 to-purple-700/5 p-4 md:rounded-3xl md:p-6">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-fuchsia-300 md:text-sm">Paid Plan</p>
         {plan === "free" ? (
           <>
-            <p className="mt-2 text-xl font-extrabold">No paid plan active</p>
-            <p className="mt-2 text-sm text-gray-200">Choose Starter ($9), Pro ($25) or Studio ($69). No daily limit.</p>
-            <button onClick={() => go("subscriptions")} className="mt-4 rounded-full bg-white px-5 py-2 text-sm font-extrabold text-fuchsia-700 transition hover:scale-105">
+            <p className="mt-1 text-base font-extrabold md:mt-2 md:text-xl">No paid plan active</p>
+            <p className="mt-1 text-xs text-gray-200 md:mt-2 md:text-sm">Starter ($9), Pro ($25) or Studio ($69). No daily limit.</p>
+            <button onClick={() => go("subscriptions")} className="mt-3 rounded-full bg-white px-4 py-1.5 text-xs font-extrabold text-fuchsia-700 transition hover:scale-105 md:mt-4 md:px-5 md:py-2 md:text-sm">
               Upgrade
             </button>
           </>
         ) : (
           <>
-            <p className="mt-2 text-xl font-extrabold">{p.name} • {p.price}</p>
-            <p className="mt-2 text-3xl font-extrabold">{credits} <span className="text-base text-gray-300">credits</span></p>
-            <p className="mt-2 text-sm text-gray-200">Validity: {paidDays === 1 ? "1 day" : "30 days"} • No daily limit</p>
-            <p className="mt-3 text-sm font-bold">
-              {expired ? (
-                <span className="text-red-300">❌ Validity expired</span>
-              ) : (
-                <span className="text-emerald-300">✅ Active • Time left: {fmt(validLeft)}</span>
-              )}
+            <p className="mt-1 text-base font-extrabold md:mt-2 md:text-xl">{p.name} • {p.price}</p>
+            <p className="mt-1 text-2xl font-extrabold md:mt-2 md:text-3xl">{credits} <span className="text-xs text-gray-300 md:text-base">credits</span></p>
+            <p className="mt-1 text-xs text-gray-200 md:mt-2 md:text-sm">Validity: {paidDays === 1 ? "1 day" : "30 days"} • No daily limit</p>
+            <p className="mt-2 text-xs font-bold md:mt-3 md:text-sm">
+              {expired ? <span className="text-red-300">❌ Validity expired</span> : <span className="text-emerald-300">✅ Active • Time left: {fmt(validLeft)}</span>}
             </p>
           </>
         )}
@@ -406,35 +400,34 @@ export default function DashboardPage() {
     const pct = s === "processing" ? Math.min(100, Math.round(((now - x.startAt) / total) * 100)) : 100;
 
     return (
-      <div key={x.id} className="overflow-hidden rounded-2xl border border-white/10 bg-[#0d0a1f] transition hover:-translate-y-1">
+      <div key={x.id} className="overflow-hidden rounded-xl border border-white/10 bg-[#0d0a1f] transition hover:-translate-y-1 md:rounded-2xl">
         <div className={`relative flex aspect-video items-center justify-center bg-gradient-to-br ${x.gradient}`}>
           {s === "processing" ? (
-            <span className="rounded-full bg-black/50 px-3 py-1.5 text-xs font-extrabold md:px-4 md:py-2 md:text-sm">⏳ {remaining}s left</span>
+            <span className="rounded-full bg-black/50 px-2 py-1 text-[11px] font-extrabold md:px-4 md:py-2 md:text-sm">⏳ {remaining}s</span>
           ) : s === "failed" ? (
-            <span className="rounded-full bg-black/50 px-3 py-1.5 text-xs font-extrabold md:px-4 md:py-2 md:text-sm">❌ Failed</span>
+            <span className="rounded-full bg-black/50 px-2 py-1 text-[11px] font-extrabold md:px-4 md:py-2 md:text-sm">❌ Failed</span>
           ) : (
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-gray-900">▶</span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-sm text-gray-900 md:h-12 md:w-12">▶</span>
           )}
-          <span className="absolute left-2 top-2 rounded-full bg-black/40 px-2 py-0.5 text-[10px] font-bold md:left-3 md:top-3 md:text-xs">{x.style}</span>
-          <span className={`absolute right-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-bold md:right-3 md:top-3 md:text-xs ${statusBadge(s)}`}>{statusText(s)}</span>
+          <span className={`absolute right-1.5 top-1.5 rounded-full px-1.5 py-0.5 text-[9px] font-bold md:right-3 md:top-3 md:px-2 md:text-xs ${statusBadge(s)}`}>{statusText(s)}</span>
         </div>
 
         {s === "processing" && (
-          <div className="h-1.5 w-full bg-white/10">
+          <div className="h-1 w-full bg-white/10">
             <div className="h-full bg-gradient-to-r from-amber-400 to-pink-500 transition-all" style={{ width: `${pct}%` }} />
           </div>
         )}
 
-        <div className="p-4">
-          <p className="truncate font-bold">{x.title}</p>
-          <p className="mt-1 text-xs text-gray-400">{modeMeta[x.mode].label} • {x.model}</p>
-          <p className="mt-1 text-xs text-gray-400">{x.duration}s • {x.resolution} • {x.credits} credits • {x.time}</p>
+        <div className="p-2.5 md:p-4">
+          <p className="truncate text-xs font-bold md:text-base">{x.title}</p>
+          <p className="mt-0.5 truncate text-[10px] text-gray-400 md:mt-1 md:text-xs">{modeMeta[x.mode].label} • {x.model}</p>
+          <p className="mt-0.5 text-[10px] text-gray-400 md:mt-1 md:text-xs">{x.duration}s • {x.resolution} • {x.credits} cr</p>
           {s === "done" && (
-            <button onClick={() => download(x)} className="mt-3 w-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 py-2 text-sm font-bold transition hover:scale-[1.02]">
+            <button onClick={() => download(x)} className="mt-2 w-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 py-1.5 text-[11px] font-bold transition hover:scale-[1.02] md:mt-3 md:py-2 md:text-sm">
               ⬇ Download
             </button>
           )}
-          {s === "failed" && <p className="mt-3 text-xs font-semibold text-red-300">Credits have been refunded.</p>}
+          {s === "failed" && <p className="mt-2 text-[10px] font-semibold text-red-300 md:mt-3 md:text-xs">Credits refunded.</p>}
         </div>
       </div>
     );
@@ -442,12 +435,12 @@ export default function DashboardPage() {
 
   const renderDashboard = () => (
     <>
-      <section className="flex flex-col gap-4 rounded-3xl bg-gradient-to-r from-purple-700 via-fuchsia-600 to-cyan-500 p-5 shadow-2xl sm:flex-row sm:items-center sm:justify-between md:p-8">
+      <section className="flex flex-col gap-3 rounded-2xl bg-gradient-to-r from-purple-700 via-fuchsia-600 to-cyan-500 p-4 shadow-2xl sm:flex-row sm:items-center sm:justify-between md:rounded-3xl md:p-8">
         <div>
-          <p className="text-lg font-extrabold md:text-2xl">Welcome Back, {settings.name}! 👋</p>
-          <p className="mt-1 text-sm font-medium text-white/90">Pick a mode and create your next AI video.</p>
+          <p className="text-base font-extrabold md:text-2xl">Welcome Back, {settings.name}! 👋</p>
+          <p className="mt-1 text-xs font-medium text-white/90 md:text-sm">Pick a mode and create your next AI video.</p>
         </div>
-        <button onClick={() => go("subscriptions")} className="w-fit rounded-full bg-white px-5 py-2 text-sm font-extrabold text-fuchsia-700 transition hover:scale-105">
+        <button onClick={() => go("subscriptions")} className="w-fit rounded-full bg-white px-4 py-1.5 text-xs font-extrabold text-fuchsia-700 transition hover:scale-105 md:px-5 md:py-2 md:text-sm">
           View plans
         </button>
       </section>
@@ -456,29 +449,29 @@ export default function DashboardPage() {
       {renderStats()}
 
       <section>
-        <h2 className="mb-4 text-lg font-extrabold md:text-xl">Quick Create</h2>
-        <div className="grid gap-4 sm:grid-cols-2 md:gap-5 xl:grid-cols-4">
+        <h2 className="mb-3 text-sm font-extrabold md:mb-4 md:text-xl">Quick Create</h2>
+        <div className="grid grid-cols-2 gap-3 md:gap-5 xl:grid-cols-4">
           {(["text", "image", "video"] as Mode[]).map((m) => (
-            <button key={m} onClick={() => go(m)} className={`rounded-2xl bg-gradient-to-br ${modeMeta[m].gradient} p-5 text-left transition hover:-translate-y-1 md:p-6`}>
-              <span className="text-4xl">{modeMeta[m].icon}</span>
-              <p className="mt-4 text-lg font-extrabold">{modeMeta[m].label}</p>
-              <span className="mt-4 inline-block rounded-full bg-black/30 px-4 py-1.5 text-sm font-bold">Create →</span>
+            <button key={m} onClick={() => go(m)} className={`rounded-2xl bg-gradient-to-br ${modeMeta[m].gradient} p-3 text-left transition hover:-translate-y-1 md:p-6`}>
+              <span className="text-2xl md:text-4xl">{modeMeta[m].icon}</span>
+              <p className="mt-2 text-xs font-extrabold md:mt-4 md:text-lg">{modeMeta[m].label}</p>
+              <span className="mt-2 inline-block rounded-full bg-black/30 px-2.5 py-1 text-[10px] font-bold md:mt-4 md:px-4 md:py-1.5 md:text-sm">Create →</span>
             </button>
           ))}
-          <button onClick={() => go("templates")} className="rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 p-5 text-left transition hover:-translate-y-1 md:p-6">
-            <span className="text-4xl">🧩</span>
-            <p className="mt-4 text-lg font-extrabold">Templates</p>
-            <span className="mt-4 inline-block rounded-full bg-black/30 px-4 py-1.5 text-sm font-bold">Browse →</span>
+          <button onClick={() => go("templates")} className="rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 p-3 text-left transition hover:-translate-y-1 md:p-6">
+            <span className="text-2xl md:text-4xl">🧩</span>
+            <p className="mt-2 text-xs font-extrabold md:mt-4 md:text-lg">Templates</p>
+            <span className="mt-2 inline-block rounded-full bg-black/30 px-2.5 py-1 text-[10px] font-bold md:mt-4 md:px-4 md:py-1.5 md:text-sm">Browse →</span>
           </button>
         </div>
       </section>
 
       <section>
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-extrabold md:text-xl">Recent Projects</h2>
-          <button onClick={() => go("projects")} className="text-sm font-bold text-fuchsia-300 hover:text-fuchsia-200">View all →</button>
+        <div className="mb-3 flex items-center justify-between md:mb-4">
+          <h2 className="text-sm font-extrabold md:text-xl">Recent Projects</h2>
+          <button onClick={() => go("projects")} className="text-xs font-bold text-fuchsia-300 hover:text-fuchsia-200 md:text-sm">View all →</button>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 md:gap-5 xl:grid-cols-4">{projects.slice(0, 4).map(renderCard)}</div>
+        <div className="grid grid-cols-2 gap-3 md:gap-5 xl:grid-cols-4">{projects.slice(0, 4).map(renderCard)}</div>
       </section>
     </>
   );
@@ -491,14 +484,14 @@ export default function DashboardPage() {
     const meta = modeMeta[m];
 
     return (
-      <div className="space-y-6">
+      <div className="space-y-4 md:space-y-6">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-extrabold md:text-2xl">{meta.icon} {meta.label}</h2>
+          <h2 className="text-base font-extrabold md:text-2xl">{meta.icon} {meta.label}</h2>
           <button onClick={() => go("dashboard")} className={chip(false)}>Close ✕</button>
         </div>
 
         <Block title="1. AI Model">
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
             {list.map((x) => {
               const isLocked = !p.tiers.includes(x.tier);
               const on = x.id === model.id;
@@ -507,16 +500,16 @@ export default function DashboardPage() {
                   key={x.id}
                   type="button"
                   onClick={() => selectModel(m, x)}
-                  className={`rounded-2xl border p-4 text-left transition ${
+                  className={`rounded-xl border p-3 text-left transition md:rounded-2xl md:p-4 ${
                     on ? `bg-gradient-to-br ${meta.gradient} border-white/40` : "border-white/15 bg-black/40 hover:border-white/30"
                   } ${isLocked ? "opacity-50" : ""}`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold">{x.name}</span>
-                    <span>{isLocked ? "🔒" : "✅"}</span>
+                    <span className="text-xs font-bold md:text-base">{x.name}</span>
+                    <span className="text-xs">{isLocked ? "🔒" : "✅"}</span>
                   </div>
-                  <p className="mt-1 text-xs capitalize text-white/80">{x.tier} tier</p>
-                  <p className="mt-1 break-all text-[11px] text-white/60">{x.endpoint}</p>
+                  <p className="mt-1 text-[10px] capitalize text-white/80 md:text-xs">{x.tier} tier</p>
+                  <p className="mt-1 break-all text-[9px] text-white/60 md:text-[11px]">{x.endpoint}</p>
                 </button>
               );
             })}
@@ -557,9 +550,9 @@ export default function DashboardPage() {
         </Block>
 
         <Block title="5. Language and Voice (ElevenLabs)">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-3 md:grid-cols-2 md:gap-4">
             <div>
-              <label className="mb-1.5 block text-sm font-semibold text-gray-200">Language</label>
+              <label className="mb-1 block text-xs font-semibold text-gray-200 md:mb-1.5 md:text-sm">Language</label>
               <select value={f.language} onChange={(e) => updateForm(m, { language: e.target.value })} className={field}>
                 {languages.map((l) => (
                   <option key={l} value={l} className="bg-[#0d0a1f]">{l}</option>
@@ -570,13 +563,13 @@ export default function DashboardPage() {
                   value={f.customLanguage}
                   onChange={(e) => updateForm(m, { customLanguage: e.target.value })}
                   placeholder="Type your language (e.g. Punjabi)"
-                  className={`${field} mt-3`}
+                  className={`${field} mt-2`}
                 />
               )}
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-semibold text-gray-200">
-                Voice {!p.voice && <span className="text-yellow-300">🔒 Starter plan and up</span>}
+              <label className="mb-1 block text-xs font-semibold text-gray-200 md:mb-1.5 md:text-sm">
+                Voice {!p.voice && <span className="text-yellow-300">🔒 Starter+</span>}
               </label>
               <select value={f.voice} disabled={!p.voice} onChange={(e) => updateForm(m, { voice: e.target.value })} className={`${field} disabled:opacity-40`}>
                 {voices.map((v) => (
@@ -589,15 +582,15 @@ export default function DashboardPage() {
 
         <Block title="6. Captions and Audio">
           <div className="flex flex-wrap items-center gap-4 md:gap-6">
-            <div className="flex items-center gap-3">
-              <span className="text-sm font-semibold text-gray-200">Captions</span>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-gray-200 md:text-sm">Captions</span>
               <button type="button" onClick={() => updateForm(m, { captions: !f.captions })} className={chip(f.captions, meta.gradient)}>
                 {f.captions ? "ON" : "OFF"}
               </button>
             </div>
             {model.audioCredits && (
-              <div className="flex items-center gap-3">
-                <span className="text-sm font-semibold text-gray-200">Audio {!p.audio && "🔒 Pro plan and up"}</span>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold text-gray-200 md:text-sm">Audio {!p.audio && "🔒 Pro+"}</span>
                 <button type="button" disabled={!p.audio} onClick={() => updateForm(m, { audio: !f.audio })} className={chip(f.audio, meta.gradient)}>
                   {f.audio ? "ON" : "OFF"}
                 </button>
@@ -616,10 +609,10 @@ export default function DashboardPage() {
               className={`${field} resize-none`}
             />
           ) : (
-            <label className="flex min-h-[140px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-white/25 bg-black/40 p-6 text-center hover:border-fuchsia-400">
-              <span className="text-4xl">{m === "image" ? "🖼️" : "🎬"}</span>
-              <span className="mt-2 font-bold">{m === "image" ? "Click to select an image" : "Click to select a video"}</span>
-              <span className="mt-1 break-all text-xs text-gray-400">{f.fileName || "No file selected"}</span>
+            <label className="flex min-h-[110px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-white/25 bg-black/40 p-4 text-center hover:border-fuchsia-400 md:min-h-[140px] md:p-6">
+              <span className="text-3xl">{m === "image" ? "🖼️" : "🎬"}</span>
+              <span className="mt-2 text-xs font-bold md:text-base">{m === "image" ? "Tap to select an image" : "Tap to select a video"}</span>
+              <span className="mt-1 break-all text-[10px] text-gray-400 md:text-xs">{f.fileName || "No file selected"}</span>
               <input
                 type="file"
                 accept={m === "image" ? "image/*" : "video/*"}
@@ -648,24 +641,24 @@ export default function DashboardPage() {
             disabled={!p.voice}
             onChange={(e) => updateForm(m, { script: e.target.value })}
             placeholder={p.voice ? "Paste your voiceover script here..." : "Voiceover is available from the Starter plan"}
-            rows={4}
+            rows={3}
             className={`${field} resize-none disabled:opacity-40`}
           />
         </Block>
 
-        <div className="rounded-2xl border border-white/10 bg-black/40 p-5">
-          <p className="text-sm font-semibold text-gray-200">
-            Cost: <span className="font-extrabold text-white">{total} credits</span> ({f.duration} sec × {perSec} credits/sec)
+        <div className="rounded-xl border border-white/10 bg-black/40 p-3 md:rounded-2xl md:p-5">
+          <p className="text-xs font-semibold text-gray-200 md:text-sm">
+            Cost: <span className="font-extrabold text-white">{total} credits</span> ({f.duration}s × {perSec}/s)
           </p>
-          <p className="mt-1 text-xs text-gray-400">
-            You have {credits} credits • Estimated time: {estimateSeconds(model, f.duration, f.resolution, f.audio)} seconds
+          <p className="mt-1 text-[11px] text-gray-400 md:text-xs">
+            You have {credits} credits • Est. time: {estimateSeconds(model, f.duration, f.resolution, f.audio)}s
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => generate(m)}
-          className={`w-full rounded-2xl bg-gradient-to-r ${meta.gradient} py-4 font-extrabold text-white shadow-xl transition hover:scale-[1.01]`}
+          className={`w-full rounded-xl bg-gradient-to-r ${meta.gradient} py-3 text-sm font-extrabold text-white shadow-xl transition hover:scale-[1.01] md:rounded-2xl md:py-4 md:text-base`}
         >
           Generate Video
         </button>
@@ -674,9 +667,9 @@ export default function DashboardPage() {
   };
 
   const renderProjects = () => (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-extrabold md:text-2xl">📁 My Projects</h2>
+        <h2 className="text-base font-extrabold md:text-2xl">📁 My Projects</h2>
         <button
           onClick={() => {
             setProjects([]);
@@ -689,27 +682,27 @@ export default function DashboardPage() {
       </div>
       {renderStats()}
       {projects.length === 0 ? (
-        <p className="text-gray-300">No projects yet. Generate a video to get started.</p>
+        <p className="text-sm text-gray-300">No projects yet. Generate a video to get started.</p>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 md:gap-5 xl:grid-cols-3">{projects.map(renderCard)}</div>
+        <div className="grid grid-cols-2 gap-3 md:gap-5 xl:grid-cols-3">{projects.map(renderCard)}</div>
       )}
     </div>
   );
 
   const renderTemplates = () => (
-    <div className="space-y-6">
-      <h2 className="text-lg font-extrabold md:text-2xl">🧩 Templates</h2>
-      <div className="grid gap-4 sm:grid-cols-2 md:gap-5 xl:grid-cols-3">
+    <div className="space-y-4 md:space-y-6">
+      <h2 className="text-base font-extrabold md:text-2xl">🧩 Templates</h2>
+      <div className="grid gap-3 md:grid-cols-2 md:gap-5 xl:grid-cols-3">
         {templates.map((t) => (
-          <div key={t.title} className={`rounded-2xl bg-gradient-to-br ${t.gradient} p-6`}>
-            <p className="text-lg font-extrabold">{t.title}</p>
-            <p className="mt-2 text-sm font-medium text-white/90">{t.prompt}</p>
+          <div key={t.title} className={`rounded-2xl bg-gradient-to-br ${t.gradient} p-4 md:p-6`}>
+            <p className="text-sm font-extrabold md:text-lg">{t.title}</p>
+            <p className="mt-1 text-xs font-medium text-white/90 md:mt-2 md:text-sm">{t.prompt}</p>
             <button
               onClick={() => {
                 updateForm("text", { prompt: t.prompt });
                 go("text");
               }}
-              className="mt-5 rounded-full bg-white px-5 py-2 text-sm font-bold text-gray-900 transition hover:scale-105"
+              className="mt-3 rounded-full bg-white px-4 py-1.5 text-xs font-bold text-gray-900 transition hover:scale-105 md:mt-5 md:px-5 md:py-2 md:text-sm"
             >
               Use template →
             </button>
@@ -720,27 +713,27 @@ export default function DashboardPage() {
   );
 
   const renderSubscriptions = () => (
-    <div className="space-y-6">
-      <h2 className="text-lg font-extrabold md:text-2xl">💳 Subscriptions</h2>
+    <div className="space-y-4 md:space-y-6">
+      <h2 className="text-base font-extrabold md:text-2xl">💳 Subscriptions</h2>
 
-      <div className="rounded-2xl border border-white/15 bg-black/30 p-4 md:p-5">
-        <p className="mb-3 text-xs font-extrabold uppercase tracking-wider text-fuchsia-300 md:text-sm">Paid plan validity (your choice)</p>
+      <div className="rounded-2xl border border-white/15 bg-black/30 p-3 md:p-5">
+        <p className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-fuchsia-300 md:mb-3 md:text-sm">Paid plan validity (your choice)</p>
         <div className="flex flex-wrap gap-2">
           <button onClick={() => changeValidity(1)} className={chip(paidDays === 1, "from-amber-500 to-orange-600")}>Use for 1 day</button>
           <button onClick={() => changeValidity(30)} className={chip(paidDays === 30, "from-cyan-500 to-blue-600")}>Use for 30 days</button>
         </div>
-        <p className="mt-3 text-xs text-gray-300">Paid plans have no daily limit. The Free plan is always valid for 1 day.</p>
+        <p className="mt-2 text-[11px] text-gray-300 md:mt-3 md:text-xs">Paid plans have no daily limit. The Free plan is always valid for 1 day.</p>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2 md:gap-6 xl:grid-cols-4">
+      <div className="grid gap-3 md:grid-cols-2 md:gap-6 xl:grid-cols-4">
         {(Object.keys(plans) as PlanId[]).map((id) => {
           const pl = plans[id];
           const current = id === plan;
           return (
-            <div key={id} className={`rounded-3xl border-2 bg-white/[0.05] p-6 ${current ? "border-fuchsia-400" : "border-white/15"}`}>
-              <p className="text-xl font-extrabold">{pl.name}</p>
-              <p className="mt-2 text-3xl font-extrabold">{pl.price}</p>
-              <ul className="mt-5 space-y-2 text-sm text-gray-200">
+            <div key={id} className={`rounded-2xl border-2 bg-white/[0.05] p-4 md:rounded-3xl md:p-6 ${current ? "border-fuchsia-400" : "border-white/15"}`}>
+              <p className="text-base font-extrabold md:text-xl">{pl.name}</p>
+              <p className="mt-1 text-xl font-extrabold md:mt-2 md:text-3xl">{pl.price}</p>
+              <ul className="mt-3 space-y-1 text-xs text-gray-200 md:mt-5 md:space-y-2 md:text-sm">
                 {pl.perks.map((x) => (
                   <li key={x}>✔ {x}</li>
                 ))}
@@ -748,7 +741,7 @@ export default function DashboardPage() {
               <button
                 onClick={() => choosePlan(id)}
                 disabled={current}
-                className="mt-6 w-full rounded-full bg-gradient-to-r from-purple-600 to-pink-500 py-3 font-bold text-white transition hover:scale-105 disabled:opacity-50"
+                className="mt-4 w-full rounded-full bg-gradient-to-r from-purple-600 to-pink-500 py-2.5 text-sm font-bold text-white transition hover:scale-105 disabled:opacity-50 md:mt-6 md:py-3"
               >
                 {current ? "Current plan" : "Select plan"}
               </button>
@@ -760,37 +753,37 @@ export default function DashboardPage() {
   );
 
   const renderSettings = () => (
-    <div className="max-w-2xl space-y-6">
-      <h2 className="text-lg font-extrabold md:text-2xl">⚙️ Settings</h2>
+    <div className="max-w-2xl space-y-4 md:space-y-6">
+      <h2 className="text-base font-extrabold md:text-2xl">⚙️ Settings</h2>
       <Block title="Profile">
-        <label className="mb-1.5 block text-sm font-semibold text-gray-200">Display name</label>
+        <label className="mb-1 block text-xs font-semibold text-gray-200 md:text-sm">Display name</label>
         <input value={settings.name} onChange={(e) => setSettings({ ...settings, name: e.target.value })} className={field} />
       </Block>
       <Block title="Preferences">
-        <div className="space-y-4">
+        <div className="space-y-3">
           <div className="flex items-center justify-between gap-3">
-            <span className="font-semibold">Email notifications</span>
+            <span className="text-xs font-semibold md:text-base">Email notifications</span>
             <button type="button" onClick={() => setSettings({ ...settings, emailNotify: !settings.emailNotify })} className={chip(settings.emailNotify)}>
               {settings.emailNotify ? "ON" : "OFF"}
             </button>
           </div>
           <div className="flex items-center justify-between gap-3">
-            <span className="font-semibold">Auto captions by default</span>
+            <span className="text-xs font-semibold md:text-base">Auto captions by default</span>
             <button type="button" onClick={() => setSettings({ ...settings, autoCaptions: !settings.autoCaptions })} className={chip(settings.autoCaptions)}>
               {settings.autoCaptions ? "ON" : "OFF"}
             </button>
           </div>
         </div>
       </Block>
-      <button onClick={() => setMessage("Settings saved (demo mode).")} className="rounded-full bg-gradient-to-r from-purple-600 to-pink-500 px-8 py-3 font-bold text-white transition hover:scale-105">
+      <button onClick={() => setMessage("Settings saved (demo mode).")} className="rounded-full bg-gradient-to-r from-purple-600 to-pink-500 px-6 py-2.5 text-sm font-bold text-white transition hover:scale-105 md:px-8 md:py-3">
         Save settings
       </button>
     </div>
   );
 
   const renderHelp = () => (
-    <div className="max-w-3xl space-y-6">
-      <h2 className="text-lg font-extrabold md:text-2xl">❓ Help</h2>
+    <div className="max-w-3xl space-y-3 md:space-y-6">
+      <h2 className="text-base font-extrabold md:text-2xl">❓ Help</h2>
       {[
         { q: "How long is the Free plan valid?", a: "The 50 Free credits are valid for 1 day only. They do not renew daily." },
         { q: "Is there a limit on paid plans?", a: "There is no daily limit. You can use your credits within 1 day or 30 days, whichever you choose." },
@@ -798,12 +791,12 @@ export default function DashboardPage() {
         { q: "What if a video fails?", a: "Credits for a failed video are refunded automatically." },
         { q: "How do I download a video?", a: "When a video is completed, a Download button appears in My Projects." },
       ].map((item) => (
-        <details key={item.q} className="rounded-2xl border border-white/15 bg-black/30 p-5">
-          <summary className="cursor-pointer font-bold">{item.q}</summary>
-          <p className="mt-3 text-sm text-gray-300">{item.a}</p>
+        <details key={item.q} className="rounded-xl border border-white/15 bg-black/30 p-3 md:rounded-2xl md:p-5">
+          <summary className="cursor-pointer text-sm font-bold">{item.q}</summary>
+          <p className="mt-2 text-xs text-gray-300 md:mt-3 md:text-sm">{item.a}</p>
         </details>
       ))}
-      <a href="mailto:support@example.com" className="inline-block rounded-full border border-blue-400/60 bg-blue-500/10 px-6 py-3 font-bold text-blue-200 transition hover:bg-blue-500/20">
+      <a href="mailto:support@example.com" className="inline-block rounded-full border border-blue-400/60 bg-blue-500/10 px-5 py-2.5 text-sm font-bold text-blue-200 transition hover:bg-blue-500/20">
         Contact support
       </a>
     </div>
@@ -823,20 +816,20 @@ export default function DashboardPage() {
   const title = navItems.find((n) => n.view === view)?.label ?? "Dashboard";
 
   return (
-    <div className="relative flex min-h-screen overflow-hidden bg-[#05030f] text-white">
+    <div className="relative flex min-h-screen w-full max-w-full overflow-hidden bg-[#05030f] text-white">
       <style>{`
         @keyframes aurora { 0% { transform: translate(0,0) scale(1); } 50% { transform: translate(50px,-40px) scale(1.1); } 100% { transform: translate(0,0) scale(1); } }
         .anim-aurora { animation: aurora 14s ease-in-out infinite; }
       `}</style>
 
-      <div className="anim-aurora pointer-events-none absolute -top-40 -left-40 h-[24rem] w-[24rem] rounded-full bg-purple-600/30 blur-[120px] md:h-[36rem] md:w-[36rem] md:blur-[140px]" />
-      <div className="anim-aurora pointer-events-none absolute bottom-0 right-0 h-[20rem] w-[20rem] rounded-full bg-cyan-500/20 blur-[120px] md:h-[30rem] md:w-[30rem] md:blur-[140px]" />
+      <div className="anim-aurora pointer-events-none absolute -top-40 -left-40 h-[20rem] w-[20rem] rounded-full bg-purple-600/30 blur-[100px] md:h-[36rem] md:w-[36rem] md:blur-[140px]" />
+      <div className="anim-aurora pointer-events-none absolute bottom-0 right-0 h-[16rem] w-[16rem] rounded-full bg-cyan-500/20 blur-[100px] md:h-[30rem] md:w-[30rem] md:blur-[140px]" />
 
-      {/* Sidebar: hamesha left par, labels ke saath (mobile par chhota) */}
-      <aside className="relative z-10 flex w-36 shrink-0 flex-col border-r border-white/10 bg-[#0a0716]/90 p-2 backdrop-blur sm:w-44 md:w-64 md:p-5">
-        <Link href="/" className="mb-5 flex items-center gap-2 px-1 text-sm font-extrabold md:mb-8 md:text-lg">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-purple-500 via-fuchsia-500 to-cyan-400 text-xs md:h-9 md:w-9 md:rounded-xl md:text-base">▶</span>
-          <span className="leading-tight">AI-Video<span className="bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">Generate</span></span>
+      {/* Sidebar: mobile par chhota (sirf chhote labels), laptop par full */}
+      <aside className="relative z-10 flex w-[92px] shrink-0 flex-col border-r border-white/10 bg-[#0a0716]/95 px-1.5 py-3 backdrop-blur sm:w-40 md:w-64 md:p-5">
+        <Link href="/" className="mb-4 flex flex-col items-center gap-1 px-1 text-center md:mb-8 md:flex-row md:gap-2 md:text-left">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-purple-500 via-fuchsia-500 to-cyan-400 text-xs md:h-9 md:w-9 md:rounded-xl md:text-base">▶</span>
+          <span className="text-[10px] font-extrabold leading-tight md:text-lg">AI-Video<span className="bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">Generate</span></span>
         </Link>
 
         <nav className="flex flex-1 flex-col gap-1">
@@ -845,40 +838,42 @@ export default function DashboardPage() {
               key={n.label}
               type="button"
               onClick={() => go(n.view)}
-              className={`flex items-center gap-2 rounded-lg px-2 py-2 text-left text-xs font-semibold transition md:gap-3 md:rounded-xl md:px-4 md:py-2.5 md:text-sm ${
+              className={`flex items-center gap-1.5 rounded-lg px-2 py-2 text-left text-[11px] font-semibold transition md:gap-3 md:rounded-xl md:px-4 md:py-2.5 md:text-sm ${
                 view === n.view
                   ? "bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white shadow-lg shadow-purple-600/30"
                   : "text-gray-300 hover:bg-white/10 hover:text-white"
               }`}
             >
-              <span className="shrink-0">{n.icon}</span>
-              <span>{n.label}</span>
+              <span className="shrink-0 text-sm md:text-base">{n.icon}</span>
+              <span className="truncate md:hidden">{n.short}</span>
+              <span className="hidden truncate md:inline">{n.label}</span>
             </button>
           ))}
-          <Link href="/login" className="mt-auto flex items-center gap-2 rounded-lg px-2 py-2 text-xs font-semibold text-gray-300 hover:bg-white/10 hover:text-white md:gap-3 md:rounded-xl md:px-4 md:py-2.5 md:text-sm">
-            <span className="shrink-0">🚪</span>
-            <span>Logout</span>
+          <Link href="/login" className="mt-auto flex items-center gap-1.5 rounded-lg px-2 py-2 text-[11px] font-semibold text-gray-300 hover:bg-white/10 hover:text-white md:gap-3 md:rounded-xl md:px-4 md:py-2.5 md:text-sm">
+            <span className="shrink-0 text-sm md:text-base">🚪</span>
+            <span className="truncate md:hidden">Logout</span>
+            <span className="hidden md:inline">Logout</span>
           </Link>
         </nav>
       </aside>
 
-      <div className="relative z-10 min-w-0 flex-1">
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-3 py-3 md:gap-3 md:px-10 md:py-4">
-          <p className="text-sm font-extrabold md:text-lg">{title}</p>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-amber-500/20 px-2.5 py-1 text-[11px] font-bold text-amber-300 md:px-4 md:py-1.5 md:text-sm">⚡ {credits} credits</span>
-            <span className="rounded-full bg-fuchsia-500/20 px-2.5 py-1 text-[11px] font-bold text-fuchsia-300 md:px-4 md:py-1.5 md:text-sm">
-              {p.name}{expired ? " (expired)" : ""}
+      <div className="relative z-10 min-w-0 flex-1 overflow-hidden">
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-3 py-2.5 md:px-10 md:py-4">
+          <p className="truncate text-sm font-extrabold md:text-lg">{title}</p>
+          <div className="flex flex-wrap items-center gap-1.5 md:gap-2">
+            <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-300 md:px-4 md:py-1.5 md:text-sm">⚡ {credits}</span>
+            <span className="rounded-full bg-fuchsia-500/20 px-2 py-0.5 text-[10px] font-bold text-fuchsia-300 md:px-4 md:py-1.5 md:text-sm">
+              {p.name}{expired ? " (exp)" : ""}
             </span>
             {processing > 0 && (
-              <span className="rounded-full bg-cyan-500/20 px-2.5 py-1 text-[11px] font-bold text-cyan-300 md:px-4 md:py-1.5 md:text-sm">⏳ {processing}</span>
+              <span className="rounded-full bg-cyan-500/20 px-2 py-0.5 text-[10px] font-bold text-cyan-300 md:px-4 md:py-1.5 md:text-sm">⏳ {processing}</span>
             )}
           </div>
         </header>
 
-        <div className="space-y-5 p-3 md:space-y-6 md:p-10">
+        <div className="space-y-4 p-3 md:space-y-6 md:p-10">
           {message && (
-            <div className="break-words rounded-xl border border-emerald-400/50 bg-emerald-500/15 px-4 py-3 text-sm font-semibold text-emerald-200">
+            <div className="break-words rounded-xl border border-emerald-400/50 bg-emerald-500/15 px-3 py-2.5 text-xs font-semibold text-emerald-200 md:px-4 md:py-3 md:text-sm">
               {message}
             </div>
           )}
