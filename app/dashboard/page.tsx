@@ -136,7 +136,7 @@ const navItems: { label: string; icon: string; view: View }[] = [
 
 const field = "w-full rounded-xl border border-white/15 bg-black/50 px-4 py-3 text-white placeholder-gray-500 outline-none focus:border-fuchsia-400";
 const chip = (on: boolean, grad = "from-purple-600 to-fuchsia-600") =>
-  `rounded-full px-4 py-2 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-40 ${
+  `rounded-full px-3 py-2 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-40 md:px-4 ${
     on ? `bg-gradient-to-r ${grad} text-white shadow-lg` : "bg-white/10 text-gray-200 hover:bg-white/20"
   }`;
 
@@ -161,7 +161,7 @@ const defaultForm = (mode: Mode): Form => {
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="rounded-2xl border border-white/10 bg-black/30 p-4 md:p-5">
-      <p className="mb-3 text-sm font-extrabold uppercase tracking-wider text-fuchsia-300">{title}</p>
+      <p className="mb-3 text-xs font-extrabold uppercase tracking-wider text-fuchsia-300 md:text-sm">{title}</p>
       {children}
     </div>
   );
@@ -169,7 +169,6 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 
 export default function DashboardPage() {
   const [view, setView] = useState<View>("dashboard");
-  const [menuOpen, setMenuOpen] = useState(false);
   const [plan, setPlan] = useState<PlanId>("free");
   const [planCredits, setPlanCredits] = useState(plans.free.credits);
   const [cycleStart, setCycleStart] = useState(0);
@@ -217,7 +216,6 @@ export default function DashboardPage() {
   const go = (v: View) => {
     setView(v);
     setMessage("");
-    setMenuOpen(false);
   };
 
   const updateForm = (m: Mode, patch: Partial<Form>) => {
@@ -348,16 +346,16 @@ export default function DashboardPage() {
         { label: "Credits Used", value: creditsUsed, color: "text-fuchsia-300" },
         { label: "Credits Left", value: credits, color: "text-cyan-300" },
       ].map((s) => (
-        <div key={s.label} className="rounded-2xl border border-white/10 bg-black/30 p-4">
-          <p className="text-xs font-bold uppercase tracking-wider text-gray-400">{s.label}</p>
-          <p className={`mt-2 text-2xl font-extrabold ${s.color}`}>{s.value}</p>
+        <div key={s.label} className="rounded-2xl border border-white/10 bg-black/30 p-3 md:p-4">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 md:text-xs">{s.label}</p>
+          <p className={`mt-2 text-xl font-extrabold md:text-2xl ${s.color}`}>{s.value}</p>
         </div>
       ))}
     </div>
   );
 
   const renderPlanBoxes = () => (
-    <div className="grid gap-5 md:grid-cols-2">
+    <div className="grid gap-4 md:grid-cols-2 md:gap-5">
       <div className="rounded-3xl border border-amber-400/40 bg-gradient-to-br from-amber-500/20 to-orange-600/5 p-5 md:p-6">
         <p className="text-sm font-bold uppercase tracking-wider text-amber-300">Free Plan</p>
         <p className="mt-2 text-3xl font-extrabold">{plan === "free" ? credits : 0} <span className="text-base text-gray-300">credits</span></p>
@@ -411,14 +409,14 @@ export default function DashboardPage() {
       <div key={x.id} className="overflow-hidden rounded-2xl border border-white/10 bg-[#0d0a1f] transition hover:-translate-y-1">
         <div className={`relative flex aspect-video items-center justify-center bg-gradient-to-br ${x.gradient}`}>
           {s === "processing" ? (
-            <span className="rounded-full bg-black/50 px-4 py-2 text-sm font-extrabold">⏳ {remaining}s left</span>
+            <span className="rounded-full bg-black/50 px-3 py-1.5 text-xs font-extrabold md:px-4 md:py-2 md:text-sm">⏳ {remaining}s left</span>
           ) : s === "failed" ? (
-            <span className="rounded-full bg-black/50 px-4 py-2 text-sm font-extrabold">❌ Failed</span>
+            <span className="rounded-full bg-black/50 px-3 py-1.5 text-xs font-extrabold md:px-4 md:py-2 md:text-sm">❌ Failed</span>
           ) : (
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-gray-900">▶</span>
           )}
-          <span className="absolute left-3 top-3 rounded-full bg-black/40 px-2 py-0.5 text-xs font-bold">{x.style}</span>
-          <span className={`absolute right-3 top-3 rounded-full px-2 py-0.5 text-xs font-bold ${statusBadge(s)}`}>{statusText(s)}</span>
+          <span className="absolute left-2 top-2 rounded-full bg-black/40 px-2 py-0.5 text-[10px] font-bold md:left-3 md:top-3 md:text-xs">{x.style}</span>
+          <span className={`absolute right-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-bold md:right-3 md:top-3 md:text-xs ${statusBadge(s)}`}>{statusText(s)}</span>
         </div>
 
         {s === "processing" && (
@@ -446,7 +444,7 @@ export default function DashboardPage() {
     <>
       <section className="flex flex-col gap-4 rounded-3xl bg-gradient-to-r from-purple-700 via-fuchsia-600 to-cyan-500 p-5 shadow-2xl sm:flex-row sm:items-center sm:justify-between md:p-8">
         <div>
-          <p className="text-xl font-extrabold md:text-2xl">Welcome Back, {settings.name}! 👋</p>
+          <p className="text-lg font-extrabold md:text-2xl">Welcome Back, {settings.name}! 👋</p>
           <p className="mt-1 text-sm font-medium text-white/90">Pick a mode and create your next AI video.</p>
         </div>
         <button onClick={() => go("subscriptions")} className="w-fit rounded-full bg-white px-5 py-2 text-sm font-extrabold text-fuchsia-700 transition hover:scale-105">
@@ -495,7 +493,7 @@ export default function DashboardPage() {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xl font-extrabold md:text-2xl">{meta.icon} {meta.label}</h2>
+          <h2 className="text-lg font-extrabold md:text-2xl">{meta.icon} {meta.label}</h2>
           <button onClick={() => go("dashboard")} className={chip(false)}>Close ✕</button>
         </div>
 
@@ -678,7 +676,7 @@ export default function DashboardPage() {
   const renderProjects = () => (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-extrabold md:text-2xl">📁 My Projects</h2>
+        <h2 className="text-lg font-extrabold md:text-2xl">📁 My Projects</h2>
         <button
           onClick={() => {
             setProjects([]);
@@ -700,7 +698,7 @@ export default function DashboardPage() {
 
   const renderTemplates = () => (
     <div className="space-y-6">
-      <h2 className="text-xl font-extrabold md:text-2xl">🧩 Templates</h2>
+      <h2 className="text-lg font-extrabold md:text-2xl">🧩 Templates</h2>
       <div className="grid gap-4 sm:grid-cols-2 md:gap-5 xl:grid-cols-3">
         {templates.map((t) => (
           <div key={t.title} className={`rounded-2xl bg-gradient-to-br ${t.gradient} p-6`}>
@@ -723,10 +721,10 @@ export default function DashboardPage() {
 
   const renderSubscriptions = () => (
     <div className="space-y-6">
-      <h2 className="text-xl font-extrabold md:text-2xl">💳 Subscriptions</h2>
+      <h2 className="text-lg font-extrabold md:text-2xl">💳 Subscriptions</h2>
 
       <div className="rounded-2xl border border-white/15 bg-black/30 p-4 md:p-5">
-        <p className="mb-3 text-sm font-extrabold uppercase tracking-wider text-fuchsia-300">Paid plan validity (your choice)</p>
+        <p className="mb-3 text-xs font-extrabold uppercase tracking-wider text-fuchsia-300 md:text-sm">Paid plan validity (your choice)</p>
         <div className="flex flex-wrap gap-2">
           <button onClick={() => changeValidity(1)} className={chip(paidDays === 1, "from-amber-500 to-orange-600")}>Use for 1 day</button>
           <button onClick={() => changeValidity(30)} className={chip(paidDays === 30, "from-cyan-500 to-blue-600")}>Use for 30 days</button>
@@ -763,7 +761,7 @@ export default function DashboardPage() {
 
   const renderSettings = () => (
     <div className="max-w-2xl space-y-6">
-      <h2 className="text-xl font-extrabold md:text-2xl">⚙️ Settings</h2>
+      <h2 className="text-lg font-extrabold md:text-2xl">⚙️ Settings</h2>
       <Block title="Profile">
         <label className="mb-1.5 block text-sm font-semibold text-gray-200">Display name</label>
         <input value={settings.name} onChange={(e) => setSettings({ ...settings, name: e.target.value })} className={field} />
@@ -792,7 +790,7 @@ export default function DashboardPage() {
 
   const renderHelp = () => (
     <div className="max-w-3xl space-y-6">
-      <h2 className="text-xl font-extrabold md:text-2xl">❓ Help</h2>
+      <h2 className="text-lg font-extrabold md:text-2xl">❓ Help</h2>
       {[
         { q: "How long is the Free plan valid?", a: "The 50 Free credits are valid for 1 day only. They do not renew daily." },
         { q: "Is there a limit on paid plans?", a: "There is no daily limit. You can use your credits within 1 day or 30 days, whichever you choose." },
@@ -834,20 +832,11 @@ export default function DashboardPage() {
       <div className="anim-aurora pointer-events-none absolute -top-40 -left-40 h-[24rem] w-[24rem] rounded-full bg-purple-600/30 blur-[120px] md:h-[36rem] md:w-[36rem] md:blur-[140px]" />
       <div className="anim-aurora pointer-events-none absolute bottom-0 right-0 h-[20rem] w-[20rem] rounded-full bg-cyan-500/20 blur-[120px] md:h-[30rem] md:w-[30rem] md:blur-[140px]" />
 
-      {/* Mobile overlay: sidebar khula ho to peeche ka hissa dark ho jaye */}
-      {menuOpen && (
-        <div className="fixed inset-0 z-30 bg-black/60 md:hidden" onClick={() => setMenuOpen(false)} />
-      )}
-
-      {/* Sidebar: laptop par hamesha dikhta hai, mobile par ☰ se slide hota hai */}
-      <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-white/10 bg-[#0a0716] p-5 backdrop-blur transition-transform duration-300 md:static md:z-10 md:translate-x-0 ${
-          menuOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
-      >
-        <Link href="/" className="mb-8 flex items-center gap-2 text-lg font-extrabold">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 via-fuchsia-500 to-cyan-400">▶</span>
-          <span>AI-Video<span className="bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">Generate</span></span>
+      {/* Sidebar: hamesha left par, labels ke saath (mobile par chhota) */}
+      <aside className="relative z-10 flex w-36 shrink-0 flex-col border-r border-white/10 bg-[#0a0716]/90 p-2 backdrop-blur sm:w-44 md:w-64 md:p-5">
+        <Link href="/" className="mb-5 flex items-center gap-2 px-1 text-sm font-extrabold md:mb-8 md:text-lg">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-purple-500 via-fuchsia-500 to-cyan-400 text-xs md:h-9 md:w-9 md:rounded-xl md:text-base">▶</span>
+          <span className="leading-tight">AI-Video<span className="bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">Generate</span></span>
         </Link>
 
         <nav className="flex flex-1 flex-col gap-1">
@@ -856,47 +845,38 @@ export default function DashboardPage() {
               key={n.label}
               type="button"
               onClick={() => go(n.view)}
-              className={`flex items-center gap-3 rounded-xl px-4 py-2.5 text-left text-sm font-semibold transition ${
+              className={`flex items-center gap-2 rounded-lg px-2 py-2 text-left text-xs font-semibold transition md:gap-3 md:rounded-xl md:px-4 md:py-2.5 md:text-sm ${
                 view === n.view
                   ? "bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white shadow-lg shadow-purple-600/30"
                   : "text-gray-300 hover:bg-white/10 hover:text-white"
               }`}
             >
-              <span>{n.icon}</span>
-              {n.label}
+              <span className="shrink-0">{n.icon}</span>
+              <span>{n.label}</span>
             </button>
           ))}
-          <Link href="/login" className="mt-auto flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold text-gray-300 hover:bg-white/10 hover:text-white">
-            <span>🚪</span>Logout
+          <Link href="/login" className="mt-auto flex items-center gap-2 rounded-lg px-2 py-2 text-xs font-semibold text-gray-300 hover:bg-white/10 hover:text-white md:gap-3 md:rounded-xl md:px-4 md:py-2.5 md:text-sm">
+            <span className="shrink-0">🚪</span>
+            <span>Logout</span>
           </Link>
         </nav>
       </aside>
 
       <div className="relative z-10 min-w-0 flex-1">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-4 md:px-10">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              aria-label="Open menu"
-              onClick={() => setMenuOpen((o) => !o)}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 text-lg md:hidden"
-            >
-              {menuOpen ? "✕" : "☰"}
-            </button>
-            <p className="text-lg font-extrabold">{title}</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 md:gap-3">
-            <span className="rounded-full bg-amber-500/20 px-3 py-1.5 text-xs font-bold text-amber-300 md:px-4 md:text-sm">⚡ {credits} credits</span>
-            <span className="rounded-full bg-fuchsia-500/20 px-3 py-1.5 text-xs font-bold text-fuchsia-300 md:px-4 md:text-sm">
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-3 py-3 md:gap-3 md:px-10 md:py-4">
+          <p className="text-sm font-extrabold md:text-lg">{title}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-amber-500/20 px-2.5 py-1 text-[11px] font-bold text-amber-300 md:px-4 md:py-1.5 md:text-sm">⚡ {credits} credits</span>
+            <span className="rounded-full bg-fuchsia-500/20 px-2.5 py-1 text-[11px] font-bold text-fuchsia-300 md:px-4 md:py-1.5 md:text-sm">
               {p.name}{expired ? " (expired)" : ""}
             </span>
             {processing > 0 && (
-              <span className="rounded-full bg-cyan-500/20 px-3 py-1.5 text-xs font-bold text-cyan-300 md:px-4 md:text-sm">⏳ {processing} processing</span>
+              <span className="rounded-full bg-cyan-500/20 px-2.5 py-1 text-[11px] font-bold text-cyan-300 md:px-4 md:py-1.5 md:text-sm">⏳ {processing}</span>
             )}
           </div>
         </header>
 
-        <div className="space-y-6 p-4 md:p-10">
+        <div className="space-y-5 p-3 md:space-y-6 md:p-10">
           {message && (
             <div className="break-words rounded-xl border border-emerald-400/50 bg-emerald-500/15 px-4 py-3 text-sm font-semibold text-emerald-200">
               {message}
