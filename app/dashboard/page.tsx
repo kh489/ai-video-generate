@@ -115,7 +115,7 @@ const templates = [
   { title: "Music Visual", prompt: "Abstract colorful waves pulsing to the beat, dreamy purple light", gradient: "from-violet-500 to-purple-700" },
 ];
 
-// startAt -1 ka matlab ye pichle cycle ke projects hain, credits calculation mein shamil nahi
+// startAt -1 = pichle cycle ke sample projects, credits calculation mein shamil nahi
 const initialProjects: Project[] = [
   { id: 1, title: "Sunset City", mode: "text", model: "MiniMax H3 Max Turbo", style: "Cinematic", duration: 5, resolution: "768p", audio: false, credits: 20, startAt: -1, endAt: 0, willFail: false, time: "2 days ago", gradient: "from-amber-500 to-orange-600" },
   { id: 2, title: "Dragon Flight", mode: "image", model: "Kling v3 Pro", style: "Anime", duration: 10, resolution: "720p", audio: false, credits: 120, startAt: -1, endAt: 0, willFail: false, time: "3 days ago", gradient: "from-cyan-500 to-blue-600" },
@@ -160,7 +160,7 @@ const defaultForm = (mode: Mode): Form => {
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-black/30 p-5">
+    <div className="rounded-2xl border border-white/10 bg-black/30 p-4 md:p-5">
       <p className="mb-3 text-sm font-extrabold uppercase tracking-wider text-fuchsia-300">{title}</p>
       {children}
     </div>
@@ -184,7 +184,7 @@ export default function DashboardPage() {
   const [message, setMessage] = useState("");
   const [settings, setSettings] = useState({ name: "Creator", emailNotify: true, autoCaptions: true });
 
-  // Timer: sirf callbacks mein state update hota hai, effect ke body mein nahi
+  // Timer: sirf callbacks mein state update hota hai
   useEffect(() => {
     const boot = setTimeout(() => {
       const t = Date.now();
@@ -202,7 +202,7 @@ export default function DashboardPage() {
   const expired = expiresAt !== null && now > expiresAt;
   const validLeft = expiresAt !== null ? Math.max(0, expiresAt - now) : 0;
 
-  // Credits time se derive hote hain: failed video ke credits apne aap wapas ho jate hain
+  // Credits time se derive hote hain: failed video ke credits apne aap wapas
   const creditsUsed = projects
     .filter((x) => x.startAt >= cycleStart && statusOf(x, now) !== "failed")
     .reduce((s, x) => s + x.credits, 0);
@@ -337,7 +337,7 @@ export default function DashboardPage() {
   const statusText = (s: Status) => (s === "done" ? "✅ Completed" : s === "failed" ? "❌ Failed" : "⏳ Processing");
 
   const renderStats = () => (
-    <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-6">
       {[
         { label: "Total Videos", value: totalVideos, color: "text-white" },
         { label: "Completed", value: completed, color: "text-emerald-300" },
@@ -356,7 +356,7 @@ export default function DashboardPage() {
 
   const renderPlanBoxes = () => (
     <div className="grid gap-5 md:grid-cols-2">
-      <div className="rounded-3xl border border-amber-400/40 bg-gradient-to-br from-amber-500/20 to-orange-600/5 p-6">
+      <div className="rounded-3xl border border-amber-400/40 bg-gradient-to-br from-amber-500/20 to-orange-600/5 p-5 md:p-6">
         <p className="text-sm font-bold uppercase tracking-wider text-amber-300">Free Plan</p>
         <p className="mt-2 text-3xl font-extrabold">{plan === "free" ? credits : 0} <span className="text-base text-gray-300">credits</span></p>
         <p className="mt-2 text-sm text-gray-200">50 credits • Valid for 1 day • No daily reset</p>
@@ -371,7 +371,7 @@ export default function DashboardPage() {
         </p>
       </div>
 
-      <div className="rounded-3xl border border-fuchsia-400/40 bg-gradient-to-br from-fuchsia-500/20 to-purple-700/5 p-6">
+      <div className="rounded-3xl border border-fuchsia-400/40 bg-gradient-to-br from-fuchsia-500/20 to-purple-700/5 p-5 md:p-6">
         <p className="text-sm font-bold uppercase tracking-wider text-fuchsia-300">Paid Plan</p>
         {plan === "free" ? (
           <>
@@ -442,12 +442,12 @@ export default function DashboardPage() {
 
   const renderDashboard = () => (
     <>
-      <section className="flex flex-col gap-4 rounded-3xl bg-gradient-to-r from-purple-700 via-fuchsia-600 to-cyan-500 p-6 shadow-2xl md:flex-row md:items-center md:justify-between md:p-8">
+      <section className="flex flex-col gap-4 rounded-3xl bg-gradient-to-r from-purple-700 via-fuchsia-600 to-cyan-500 p-5 shadow-2xl sm:flex-row sm:items-center sm:justify-between md:p-8">
         <div>
-          <p className="text-2xl font-extrabold">Welcome Back, {settings.name}! 👋</p>
+          <p className="text-xl font-extrabold md:text-2xl">Welcome Back, {settings.name}! 👋</p>
           <p className="mt-1 text-sm font-medium text-white/90">Pick a mode and create your next AI video.</p>
         </div>
-        <button onClick={() => go("subscriptions")} className="rounded-full bg-white px-5 py-2 text-sm font-extrabold text-fuchsia-700 transition hover:scale-105">
+        <button onClick={() => go("subscriptions")} className="w-fit rounded-full bg-white px-5 py-2 text-sm font-extrabold text-fuchsia-700 transition hover:scale-105">
           View plans
         </button>
       </section>
@@ -456,16 +456,16 @@ export default function DashboardPage() {
       {renderStats()}
 
       <section>
-        <h2 className="mb-4 text-xl font-extrabold">Quick Create</h2>
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+        <h2 className="mb-4 text-lg font-extrabold md:text-xl">Quick Create</h2>
+        <div className="grid gap-4 sm:grid-cols-2 md:gap-5 xl:grid-cols-4">
           {(["text", "image", "video"] as Mode[]).map((m) => (
-            <button key={m} onClick={() => go(m)} className={`rounded-2xl bg-gradient-to-br ${modeMeta[m].gradient} p-6 text-left transition hover:-translate-y-1`}>
+            <button key={m} onClick={() => go(m)} className={`rounded-2xl bg-gradient-to-br ${modeMeta[m].gradient} p-5 text-left transition hover:-translate-y-1 md:p-6`}>
               <span className="text-4xl">{modeMeta[m].icon}</span>
               <p className="mt-4 text-lg font-extrabold">{modeMeta[m].label}</p>
               <span className="mt-4 inline-block rounded-full bg-black/30 px-4 py-1.5 text-sm font-bold">Create →</span>
             </button>
           ))}
-          <button onClick={() => go("templates")} className="rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 p-6 text-left transition hover:-translate-y-1">
+          <button onClick={() => go("templates")} className="rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 p-5 text-left transition hover:-translate-y-1 md:p-6">
             <span className="text-4xl">🧩</span>
             <p className="mt-4 text-lg font-extrabold">Templates</p>
             <span className="mt-4 inline-block rounded-full bg-black/30 px-4 py-1.5 text-sm font-bold">Browse →</span>
@@ -475,10 +475,10 @@ export default function DashboardPage() {
 
       <section>
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-extrabold">Recent Projects</h2>
+          <h2 className="text-lg font-extrabold md:text-xl">Recent Projects</h2>
           <button onClick={() => go("projects")} className="text-sm font-bold text-fuchsia-300 hover:text-fuchsia-200">View all →</button>
         </div>
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">{projects.slice(0, 4).map(renderCard)}</div>
+        <div className="grid gap-4 sm:grid-cols-2 md:gap-5 xl:grid-cols-4">{projects.slice(0, 4).map(renderCard)}</div>
       </section>
     </>
   );
@@ -492,8 +492,8 @@ export default function DashboardPage() {
 
     return (
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-extrabold">{meta.icon} {meta.label}</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-xl font-extrabold md:text-2xl">{meta.icon} {meta.label}</h2>
           <button onClick={() => go("dashboard")} className={chip(false)}>Close ✕</button>
         </div>
 
@@ -511,7 +511,7 @@ export default function DashboardPage() {
                     on ? `bg-gradient-to-br ${meta.gradient} border-white/40` : "border-white/15 bg-black/40 hover:border-white/30"
                   } ${isLocked ? "opacity-50" : ""}`}
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="font-bold">{x.name}</span>
                     <span>{isLocked ? "🔒" : "✅"}</span>
                   </div>
@@ -619,7 +619,7 @@ export default function DashboardPage() {
             <label className="flex min-h-[140px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-white/25 bg-black/40 p-6 text-center hover:border-fuchsia-400">
               <span className="text-4xl">{m === "image" ? "🖼️" : "🎬"}</span>
               <span className="mt-2 font-bold">{m === "image" ? "Click to select an image" : "Click to select a video"}</span>
-              <span className="mt-1 text-xs text-gray-400">{f.fileName || "No file selected"}</span>
+              <span className="mt-1 break-all text-xs text-gray-400">{f.fileName || "No file selected"}</span>
               <input
                 type="file"
                 accept={m === "image" ? "image/*" : "video/*"}
@@ -676,7 +676,7 @@ export default function DashboardPage() {
   const renderProjects = () => (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-extrabold">📁 My Projects</h2>
+        <h2 className="text-xl font-extrabold md:text-2xl">📁 My Projects</h2>
         <button
           onClick={() => {
             setProjects([]);
@@ -691,15 +691,15 @@ export default function DashboardPage() {
       {projects.length === 0 ? (
         <p className="text-gray-300">No projects yet. Generate a video to get started.</p>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{projects.map(renderCard)}</div>
+        <div className="grid gap-4 sm:grid-cols-2 md:gap-5 xl:grid-cols-3">{projects.map(renderCard)}</div>
       )}
     </div>
   );
 
   const renderTemplates = () => (
     <div className="space-y-6">
-      <h2 className="text-2xl font-extrabold">🧩 Templates</h2>
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+      <h2 className="text-xl font-extrabold md:text-2xl">🧩 Templates</h2>
+      <div className="grid gap-4 sm:grid-cols-2 md:gap-5 xl:grid-cols-3">
         {templates.map((t) => (
           <div key={t.title} className={`rounded-2xl bg-gradient-to-br ${t.gradient} p-6`}>
             <p className="text-lg font-extrabold">{t.title}</p>
@@ -721,9 +721,9 @@ export default function DashboardPage() {
 
   const renderSubscriptions = () => (
     <div className="space-y-6">
-      <h2 className="text-2xl font-extrabold">💳 Subscriptions</h2>
+      <h2 className="text-xl font-extrabold md:text-2xl">💳 Subscriptions</h2>
 
-      <div className="rounded-2xl border border-white/15 bg-black/30 p-5">
+      <div className="rounded-2xl border border-white/15 bg-black/30 p-4 md:p-5">
         <p className="mb-3 text-sm font-extrabold uppercase tracking-wider text-fuchsia-300">Paid plan validity (your choice)</p>
         <div className="flex flex-wrap gap-2">
           <button onClick={() => changeValidity(1)} className={chip(paidDays === 1, "from-amber-500 to-orange-600")}>Use for 1 day</button>
@@ -732,7 +732,7 @@ export default function DashboardPage() {
         <p className="mt-3 text-xs text-gray-300">Paid plans have no daily limit. The Free plan is always valid for 1 day.</p>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-5 sm:grid-cols-2 md:gap-6 xl:grid-cols-4">
         {(Object.keys(plans) as PlanId[]).map((id) => {
           const pl = plans[id];
           const current = id === plan;
@@ -761,20 +761,20 @@ export default function DashboardPage() {
 
   const renderSettings = () => (
     <div className="max-w-2xl space-y-6">
-      <h2 className="text-2xl font-extrabold">⚙️ Settings</h2>
+      <h2 className="text-xl font-extrabold md:text-2xl">⚙️ Settings</h2>
       <Block title="Profile">
         <label className="mb-1.5 block text-sm font-semibold text-gray-200">Display name</label>
         <input value={settings.name} onChange={(e) => setSettings({ ...settings, name: e.target.value })} className={field} />
       </Block>
       <Block title="Preferences">
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <span className="font-semibold">Email notifications</span>
             <button type="button" onClick={() => setSettings({ ...settings, emailNotify: !settings.emailNotify })} className={chip(settings.emailNotify)}>
               {settings.emailNotify ? "ON" : "OFF"}
             </button>
           </div>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <span className="font-semibold">Auto captions by default</span>
             <button type="button" onClick={() => setSettings({ ...settings, autoCaptions: !settings.autoCaptions })} className={chip(settings.autoCaptions)}>
               {settings.autoCaptions ? "ON" : "OFF"}
@@ -790,7 +790,7 @@ export default function DashboardPage() {
 
   const renderHelp = () => (
     <div className="max-w-3xl space-y-6">
-      <h2 className="text-2xl font-extrabold">❓ Help</h2>
+      <h2 className="text-xl font-extrabold md:text-2xl">❓ Help</h2>
       {[
         { q: "How long is the Free plan valid?", a: "The 50 Free credits are valid for 1 day only. They do not renew daily." },
         { q: "Is there a limit on paid plans?", a: "There is no daily limit. You can use your credits within 1 day or 30 days, whichever you choose." },
@@ -823,28 +823,29 @@ export default function DashboardPage() {
   const title = navItems.find((n) => n.view === view)?.label ?? "Dashboard";
 
   return (
-    <div className="relative flex min-h-screen overflow-hidden bg-[#05030f] text-white">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#05030f] text-white md:flex-row">
       <style>{`
         @keyframes aurora { 0% { transform: translate(0,0) scale(1); } 50% { transform: translate(50px,-40px) scale(1.1); } 100% { transform: translate(0,0) scale(1); } }
         .anim-aurora { animation: aurora 14s ease-in-out infinite; }
       `}</style>
 
-      <div className="anim-aurora pointer-events-none absolute -top-40 -left-40 h-[36rem] w-[36rem] rounded-full bg-purple-600/30 blur-[140px]" />
-      <div className="anim-aurora pointer-events-none absolute bottom-0 right-0 h-[30rem] w-[30rem] rounded-full bg-cyan-500/20 blur-[140px]" />
+      <div className="anim-aurora pointer-events-none absolute -top-40 -left-40 h-[30rem] w-[30rem] rounded-full bg-purple-600/30 blur-[120px] md:h-[36rem] md:w-[36rem] md:blur-[140px]" />
+      <div className="anim-aurora pointer-events-none absolute bottom-0 right-0 h-[24rem] w-[24rem] rounded-full bg-cyan-500/20 blur-[120px] md:h-[30rem] md:w-[30rem] md:blur-[140px]" />
 
-      <aside className="relative z-10 hidden w-64 flex-col border-r border-white/10 bg-[#0a0716]/90 p-5 backdrop-blur md:flex">
-        <Link href="/" className="mb-8 flex items-center gap-2 text-lg font-extrabold">
+      {/* Sidebar: mobile par upar scrollable menu, desktop par left sidebar */}
+      <aside className="relative z-10 flex w-full flex-col border-b border-white/10 bg-[#0a0716]/90 p-4 backdrop-blur md:w-64 md:flex-shrink-0 md:border-b-0 md:border-r md:p-5">
+        <Link href="/" className="mb-8 hidden items-center gap-2 text-lg font-extrabold md:flex">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 via-fuchsia-500 to-cyan-400">▶</span>
           <span>AI-Video<span className="bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">Generate</span></span>
         </Link>
 
-        <nav className="flex flex-1 flex-col gap-1">
+        <nav className="flex gap-2 overflow-x-auto pb-1 md:flex-1 md:flex-col md:gap-1 md:overflow-visible md:pb-0">
           {navItems.map((n) => (
             <button
               key={n.label}
               type="button"
               onClick={() => go(n.view)}
-              className={`flex items-center gap-3 rounded-xl px-4 py-2.5 text-left text-sm font-semibold transition ${
+              className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-left text-sm font-semibold transition md:gap-3 ${
                 view === n.view
                   ? "bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white shadow-lg shadow-purple-600/30"
                   : "text-gray-300 hover:bg-white/10 hover:text-white"
@@ -854,29 +855,29 @@ export default function DashboardPage() {
               {n.label}
             </button>
           ))}
-          <Link href="/login" className="mt-auto flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold text-gray-300 hover:bg-white/10 hover:text-white">
+          <Link href="/login" className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold text-gray-300 hover:bg-white/10 hover:text-white md:mt-auto md:gap-3">
             <span>🚪</span>Logout
           </Link>
         </nav>
       </aside>
 
-      <div className="relative z-10 flex-1">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-6 py-4 md:px-10">
-          <p className="text-lg font-extrabold">{title}</p>
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="rounded-full bg-amber-500/20 px-4 py-1.5 text-sm font-bold text-amber-300">⚡ {credits} credits</span>
-            <span className="rounded-full bg-fuchsia-500/20 px-4 py-1.5 text-sm font-bold text-fuchsia-300">
+      <div className="relative z-10 min-w-0 flex-1">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3 md:px-10 md:py-4">
+          <p className="text-base font-extrabold md:text-lg">{title}</p>
+          <div className="flex flex-wrap items-center gap-2 md:gap-3">
+            <span className="rounded-full bg-amber-500/20 px-3 py-1.5 text-xs font-bold text-amber-300 md:px-4 md:text-sm">⚡ {credits} credits</span>
+            <span className="rounded-full bg-fuchsia-500/20 px-3 py-1.5 text-xs font-bold text-fuchsia-300 md:px-4 md:text-sm">
               {p.name}{expired ? " (expired)" : ""}
             </span>
             {processing > 0 && (
-              <span className="rounded-full bg-cyan-500/20 px-4 py-1.5 text-sm font-bold text-cyan-300">⏳ {processing} processing</span>
+              <span className="rounded-full bg-cyan-500/20 px-3 py-1.5 text-xs font-bold text-cyan-300 md:px-4 md:text-sm">⏳ {processing} processing</span>
             )}
           </div>
         </header>
 
-        <div className="space-y-6 p-6 md:p-10">
+        <div className="space-y-6 p-4 md:p-10">
           {message && (
-            <div className="rounded-xl border border-emerald-400/50 bg-emerald-500/15 px-4 py-3 text-sm font-semibold text-emerald-200">
+            <div className="break-words rounded-xl border border-emerald-400/50 bg-emerald-500/15 px-4 py-3 text-sm font-semibold text-emerald-200">
               {message}
             </div>
           )}
