@@ -169,6 +169,7 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 
 export default function DashboardPage() {
   const [view, setView] = useState<View>("dashboard");
+  const [menuOpen, setMenuOpen] = useState(false);
   const [plan, setPlan] = useState<PlanId>("free");
   const [planCredits, setPlanCredits] = useState(plans.free.credits);
   const [cycleStart, setCycleStart] = useState(0);
@@ -216,6 +217,7 @@ export default function DashboardPage() {
   const go = (v: View) => {
     setView(v);
     setMessage("");
+    setMenuOpen(false);
   };
 
   const updateForm = (m: Mode, patch: Partial<Form>) => {
@@ -337,7 +339,7 @@ export default function DashboardPage() {
   const statusText = (s: Status) => (s === "done" ? "✅ Completed" : s === "failed" ? "❌ Failed" : "⏳ Processing");
 
   const renderStats = () => (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-6">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
       {[
         { label: "Total Videos", value: totalVideos, color: "text-white" },
         { label: "Completed", value: completed, color: "text-emerald-300" },
@@ -588,7 +590,7 @@ export default function DashboardPage() {
         </Block>
 
         <Block title="6. Captions and Audio">
-          <div className="flex flex-wrap items-center gap-6">
+          <div className="flex flex-wrap items-center gap-4 md:gap-6">
             <div className="flex items-center gap-3">
               <span className="text-sm font-semibold text-gray-200">Captions</span>
               <button type="button" onClick={() => updateForm(m, { captions: !f.captions })} className={chip(f.captions, meta.gradient)}>
@@ -823,29 +825,38 @@ export default function DashboardPage() {
   const title = navItems.find((n) => n.view === view)?.label ?? "Dashboard";
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#05030f] text-white md:flex-row">
+    <div className="relative flex min-h-screen overflow-hidden bg-[#05030f] text-white">
       <style>{`
         @keyframes aurora { 0% { transform: translate(0,0) scale(1); } 50% { transform: translate(50px,-40px) scale(1.1); } 100% { transform: translate(0,0) scale(1); } }
         .anim-aurora { animation: aurora 14s ease-in-out infinite; }
       `}</style>
 
-      <div className="anim-aurora pointer-events-none absolute -top-40 -left-40 h-[30rem] w-[30rem] rounded-full bg-purple-600/30 blur-[120px] md:h-[36rem] md:w-[36rem] md:blur-[140px]" />
-      <div className="anim-aurora pointer-events-none absolute bottom-0 right-0 h-[24rem] w-[24rem] rounded-full bg-cyan-500/20 blur-[120px] md:h-[30rem] md:w-[30rem] md:blur-[140px]" />
+      <div className="anim-aurora pointer-events-none absolute -top-40 -left-40 h-[24rem] w-[24rem] rounded-full bg-purple-600/30 blur-[120px] md:h-[36rem] md:w-[36rem] md:blur-[140px]" />
+      <div className="anim-aurora pointer-events-none absolute bottom-0 right-0 h-[20rem] w-[20rem] rounded-full bg-cyan-500/20 blur-[120px] md:h-[30rem] md:w-[30rem] md:blur-[140px]" />
 
-      {/* Sidebar: mobile par upar scrollable menu, desktop par left sidebar */}
-      <aside className="relative z-10 flex w-full flex-col border-b border-white/10 bg-[#0a0716]/90 p-4 backdrop-blur md:w-64 md:flex-shrink-0 md:border-b-0 md:border-r md:p-5">
-        <Link href="/" className="mb-8 hidden items-center gap-2 text-lg font-extrabold md:flex">
+      {/* Mobile overlay: sidebar khula ho to peeche ka hissa dark ho jaye */}
+      {menuOpen && (
+        <div className="fixed inset-0 z-30 bg-black/60 md:hidden" onClick={() => setMenuOpen(false)} />
+      )}
+
+      {/* Sidebar: laptop par hamesha dikhta hai, mobile par ☰ se slide hota hai */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-white/10 bg-[#0a0716] p-5 backdrop-blur transition-transform duration-300 md:static md:z-10 md:translate-x-0 ${
+          menuOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <Link href="/" className="mb-8 flex items-center gap-2 text-lg font-extrabold">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 via-fuchsia-500 to-cyan-400">▶</span>
           <span>AI-Video<span className="bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">Generate</span></span>
         </Link>
 
-        <nav className="flex gap-2 overflow-x-auto pb-1 md:flex-1 md:flex-col md:gap-1 md:overflow-visible md:pb-0">
+        <nav className="flex flex-1 flex-col gap-1">
           {navItems.map((n) => (
             <button
               key={n.label}
               type="button"
               onClick={() => go(n.view)}
-              className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-left text-sm font-semibold transition md:gap-3 ${
+              className={`flex items-center gap-3 rounded-xl px-4 py-2.5 text-left text-sm font-semibold transition ${
                 view === n.view
                   ? "bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white shadow-lg shadow-purple-600/30"
                   : "text-gray-300 hover:bg-white/10 hover:text-white"
@@ -855,15 +866,25 @@ export default function DashboardPage() {
               {n.label}
             </button>
           ))}
-          <Link href="/login" className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold text-gray-300 hover:bg-white/10 hover:text-white md:mt-auto md:gap-3">
+          <Link href="/login" className="mt-auto flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold text-gray-300 hover:bg-white/10 hover:text-white">
             <span>🚪</span>Logout
           </Link>
         </nav>
       </aside>
 
       <div className="relative z-10 min-w-0 flex-1">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3 md:px-10 md:py-4">
-          <p className="text-base font-extrabold md:text-lg">{title}</p>
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-4 md:px-10">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              aria-label="Open menu"
+              onClick={() => setMenuOpen((o) => !o)}
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 text-lg md:hidden"
+            >
+              {menuOpen ? "✕" : "☰"}
+            </button>
+            <p className="text-lg font-extrabold">{title}</p>
+          </div>
           <div className="flex flex-wrap items-center gap-2 md:gap-3">
             <span className="rounded-full bg-amber-500/20 px-3 py-1.5 text-xs font-bold text-amber-300 md:px-4 md:text-sm">⚡ {credits} credits</span>
             <span className="rounded-full bg-fuchsia-500/20 px-3 py-1.5 text-xs font-bold text-fuchsia-300 md:px-4 md:text-sm">
