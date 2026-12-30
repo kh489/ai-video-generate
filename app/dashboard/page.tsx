@@ -115,12 +115,8 @@ const templates = [
   { title: "Music Visual", prompt: "Abstract colorful waves pulsing to the beat, dreamy purple light", gradient: "from-violet-500 to-purple-700" },
 ];
 
-// startAt -1 = pichle cycle ke sample projects, credits calculation mein shamil nahi
-const initialProjects: Project[] = [
-  { id: 1, title: "Sunset City", mode: "text", model: "MiniMax H3 Max Turbo", style: "Cinematic", duration: 5, resolution: "768p", audio: false, credits: 20, startAt: -1, endAt: 0, willFail: false, time: "2 days ago", gradient: "from-amber-500 to-orange-600" },
-  { id: 2, title: "Dragon Flight", mode: "image", model: "Kling v3 Pro", style: "Anime", duration: 10, resolution: "720p", audio: false, credits: 120, startAt: -1, endAt: 0, willFail: false, time: "3 days ago", gradient: "from-cyan-500 to-blue-600" },
-  { id: 3, title: "Neon Racer", mode: "video", model: "Kling v4 Flash", style: "Cyberpunk", duration: 5, resolution: "720p", audio: false, credits: 35, startAt: -1, endAt: 0, willFail: true, time: "4 days ago", gradient: "from-pink-500 to-fuchsia-600" },
-];
+// Naya account: koi project nahi, sab stats 0
+const initialProjects: Project[] = [];
 
 const navItems: { label: string; short: string; icon: string; view: View }[] = [
   { label: "Dashboard", short: "Home", icon: "🏠", view: "dashboard" },
@@ -169,8 +165,9 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 
 export default function DashboardPage() {
   const [view, setView] = useState<View>("dashboard");
+  const [active, setActive] = useState(false);
   const [plan, setPlan] = useState<PlanId>("free");
-  const [planCredits, setPlanCredits] = useState(plans.free.credits);
+  const [planCredits, setPlanCredits] = useState(0);
   const [cycleStart, setCycleStart] = useState(0);
   const [expiresAt, setExpiresAt] = useState<number | null>(null);
   const [paidDays, setPaidDays] = useState<1 | 30>(30);
@@ -185,11 +182,7 @@ export default function DashboardPage() {
   const [settings, setSettings] = useState({ name: "Creator", emailNotify: true, autoCaptions: true });
 
   useEffect(() => {
-    const boot = setTimeout(() => {
-      const t = Date.now();
-      setNow(t);
-      setExpiresAt(t + DAY);
-    }, 0);
+    const boot = setTimeout(() => setNow(Date.now()), 0);
     const iv = setInterval(() => setNow(Date.now()), 1000);
     return () => {
       clearTimeout(boot);
@@ -198,6 +191,7 @@ export default function DashboardPage() {
   }, []);
 
   const p = plans[plan];
+  const paidActive = active && plan !== "free";
   const expired = expiresAt !== null && now > expiresAt;
   const validLeft = expiresAt !== null ? Math.max(0, expiresAt - now) : 0;
 
@@ -238,12 +232,13 @@ export default function DashboardPage() {
   };
 
   const choosePlan = (id: PlanId) => {
+    setActive(true);
     setPlan(id);
     setPlanCredits(plans[id].credits);
     setCycleStart(now);
     if (id === "free") {
       setExpiresAt(now + DAY);
-      setMessage("Free plan is active. Its 50 credits are valid for 1 day only.");
+      setMessage("Free plan activated. Your 50 credits are valid for 1 day only.");
     } else {
       setExpiresAt(now + paidDays * DAY);
       setMessage(`${plans[id].name} plan is active. Credits are valid for ${paidDays === 1 ? "1 day" : "30 days"}. No daily limit.`);
@@ -252,7 +247,7 @@ export default function DashboardPage() {
 
   const changeValidity = (d: 1 | 30) => {
     setPaidDays(d);
-    if (plan !== "free") setExpiresAt(now + d * DAY);
+    if (paidActive) setExpiresAt(now + d * DAY);
     setMessage(`Paid plan validity set to ${d === 1 ? "1 day" : "30 days"}.`);
   };
 
@@ -260,6 +255,9 @@ export default function DashboardPage() {
     const f = forms[m];
     const model = models.find((x) => x.id === f.modelId)!;
 
+    if (!active) {
+      return setMessage("Please activate a plan first. Free plan is available in Subscriptions.");
+    }
     if (expired) {
       return setMessage(
         plan === "free"
@@ -356,22 +354,29 @@ export default function DashboardPage() {
     <div className="grid gap-3 md:grid-cols-2 md:gap-5">
       <div className="rounded-2xl border border-amber-400/40 bg-gradient-to-br from-amber-500/20 to-orange-600/5 p-4 md:rounded-3xl md:p-6">
         <p className="text-[11px] font-bold uppercase tracking-wider text-amber-300 md:text-sm">Free Plan</p>
-        <p className="mt-1 text-2xl font-extrabold md:mt-2 md:text-3xl">{plan === "free" ? credits : 0} <span className="text-xs text-gray-300 md:text-base">credits</span></p>
+        <p className="mt-1 text-2xl font-extrabold md:mt-2 md:text-3xl">{credits} <span className="text-xs text-gray-300 md:text-base">credits</span></p>
         <p className="mt-1 text-xs text-gray-200 md:mt-2 md:text-sm">50 credits • Valid for 1 day • No daily reset</p>
-        <p className="mt-2 text-xs font-bold md:mt-3 md:text-sm">
-          {plan !== "free" ? (
+        <div className="mt-2 text-xs font-bold md:mt-3 md:text-sm">
+          {paidActive ? (
             <span className="text-gray-400">Inactive (a paid plan is active)</span>
+          ) : !active ? (
+            <div className="flex flex-col items-start gap-2">
+              <span className="text-gray-300">⚪ Not activated</span>
+              <button onClick={() => choosePlan("free")} className="rounded-full bg-white px-4 py-1.5 text-xs font-extrabold text-amber-700 transition hover:scale-105 md:text-sm">
+                Activate Free Plan
+              </button>
+            </div>
           ) : expired ? (
             <span className="text-red-300">❌ Expired (1 day is over)</span>
           ) : (
             <span className="text-emerald-300">✅ Active • Time left: {fmt(validLeft)}</span>
           )}
-        </p>
+        </div>
       </div>
 
       <div className="rounded-2xl border border-fuchsia-400/40 bg-gradient-to-br from-fuchsia-500/20 to-purple-700/5 p-4 md:rounded-3xl md:p-6">
         <p className="text-[11px] font-bold uppercase tracking-wider text-fuchsia-300 md:text-sm">Paid Plan</p>
-        {plan === "free" ? (
+        {!paidActive ? (
           <>
             <p className="mt-1 text-base font-extrabold md:mt-2 md:text-xl">No paid plan active</p>
             <p className="mt-1 text-xs text-gray-200 md:mt-2 md:text-sm">Starter ($9), Pro ($25) or Studio ($69). No daily limit.</p>
@@ -471,7 +476,11 @@ export default function DashboardPage() {
           <h2 className="text-sm font-extrabold md:text-xl">Recent Projects</h2>
           <button onClick={() => go("projects")} className="text-xs font-bold text-fuchsia-300 hover:text-fuchsia-200 md:text-sm">View all →</button>
         </div>
-        <div className="grid grid-cols-2 gap-3 md:gap-5 xl:grid-cols-4">{projects.slice(0, 4).map(renderCard)}</div>
+        {projects.length === 0 ? (
+          <p className="text-xs text-gray-400 md:text-sm">No projects yet. Generate your first video.</p>
+        ) : (
+          <div className="grid grid-cols-2 gap-3 md:gap-5 xl:grid-cols-4">{projects.slice(0, 4).map(renderCard)}</div>
+        )}
       </section>
     </>
   );
@@ -728,7 +737,7 @@ export default function DashboardPage() {
       <div className="grid gap-3 md:grid-cols-2 md:gap-6 xl:grid-cols-4">
         {(Object.keys(plans) as PlanId[]).map((id) => {
           const pl = plans[id];
-          const current = id === plan;
+          const current = active && id === plan;
           return (
             <div key={id} className={`rounded-2xl border-2 bg-white/[0.05] p-4 md:rounded-3xl md:p-6 ${current ? "border-fuchsia-400" : "border-white/15"}`}>
               <p className="text-base font-extrabold md:text-xl">{pl.name}</p>
@@ -743,7 +752,7 @@ export default function DashboardPage() {
                 disabled={current}
                 className="mt-4 w-full rounded-full bg-gradient-to-r from-purple-600 to-pink-500 py-2.5 text-sm font-bold text-white transition hover:scale-105 disabled:opacity-50 md:mt-6 md:py-3"
               >
-                {current ? "Current plan" : "Select plan"}
+                {current ? "Current plan" : id === "free" ? "Activate Free" : "Select plan"}
               </button>
             </div>
           );
@@ -785,7 +794,7 @@ export default function DashboardPage() {
     <div className="max-w-3xl space-y-3 md:space-y-6">
       <h2 className="text-base font-extrabold md:text-2xl">❓ Help</h2>
       {[
-        { q: "How long is the Free plan valid?", a: "The 50 Free credits are valid for 1 day only. They do not renew daily." },
+        { q: "How do I start?", a: "Open Subscriptions and activate the Free plan (50 credits, valid for 1 day). Then create your first video." },
         { q: "Is there a limit on paid plans?", a: "There is no daily limit. You can use your credits within 1 day or 30 days, whichever you choose." },
         { q: "How are credits charged?", a: "Credits = video seconds × model rate. Turning on audio increases the rate." },
         { q: "What if a video fails?", a: "Credits for a failed video are refunded automatically." },
@@ -825,7 +834,6 @@ export default function DashboardPage() {
       <div className="anim-aurora pointer-events-none absolute -top-40 -left-40 h-[20rem] w-[20rem] rounded-full bg-purple-600/30 blur-[100px] md:h-[36rem] md:w-[36rem] md:blur-[140px]" />
       <div className="anim-aurora pointer-events-none absolute bottom-0 right-0 h-[16rem] w-[16rem] rounded-full bg-cyan-500/20 blur-[100px] md:h-[30rem] md:w-[30rem] md:blur-[140px]" />
 
-      {/* Sidebar: mobile par chhota (sirf chhote labels), laptop par full */}
       <aside className="relative z-10 flex w-[92px] shrink-0 flex-col border-r border-white/10 bg-[#0a0716]/95 px-1.5 py-3 backdrop-blur sm:w-40 md:w-64 md:p-5">
         <Link href="/" className="mb-4 flex flex-col items-center gap-1 px-1 text-center md:mb-8 md:flex-row md:gap-2 md:text-left">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-purple-500 via-fuchsia-500 to-cyan-400 text-xs md:h-9 md:w-9 md:rounded-xl md:text-base">▶</span>
@@ -863,7 +871,7 @@ export default function DashboardPage() {
           <div className="flex flex-wrap items-center gap-1.5 md:gap-2">
             <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-300 md:px-4 md:py-1.5 md:text-sm">⚡ {credits}</span>
             <span className="rounded-full bg-fuchsia-500/20 px-2 py-0.5 text-[10px] font-bold text-fuchsia-300 md:px-4 md:py-1.5 md:text-sm">
-              {p.name}{expired ? " (exp)" : ""}
+              {active ? `${p.name}${expired ? " (exp)" : ""}` : "Not activated"}
             </span>
             {processing > 0 && (
               <span className="rounded-full bg-cyan-500/20 px-2 py-0.5 text-[10px] font-bold text-cyan-300 md:px-4 md:py-1.5 md:text-sm">⏳ {processing}</span>
