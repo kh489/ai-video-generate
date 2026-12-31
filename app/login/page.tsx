@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { supabase } from "../lib/supabase";
 
 type Mode = "login" | "signup";
 
@@ -31,7 +32,7 @@ export default function AuthPage() {
     setInfo("");
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setInfo("");
@@ -54,25 +55,72 @@ export default function AuthPage() {
     }
 
     setLoading(true);
-    setTimeout(() => {
+
+    try {
+      if (isLogin) {
+        const { error: err } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+        if (err) {
+          setError(err.message);
+          return;
+        }
+        setInfo("Login successful! Redirecting to your dashboard...");
+        setTimeout(() => router.push("/dashboard"), 800);
+      } else {
+        const { data, error: err } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { full_name: name.trim() },
+          },
+        });
+        if (err) {
+          setError(err.message);
+          return;
+        }
+        if (data.user && data.user.identities && data.user.identities.length === 0) {
+          setError("This email is already registered. Please login instead.");
+          return;
+        }
+        setInfo("Account created! Redirecting to your dashboard...");
+        setTimeout(() => router.push("/dashboard"), 800);
+      }
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
       setLoading(false);
-      setInfo(isLogin ? "Login successful! Redirecting to your dashboard..." : "Account created! Redirecting to your dashboard...");
-      setTimeout(() => router.push("/dashboard"), 800);
-    }, 1000);
+    }
   };
 
-  const handleSocial = (provider: string) => {
+  const handleSocial = async (provider: "google" | "github") => {
     setError("");
-    setInfo(`${provider} login will be available after Supabase setup.`);
+    setInfo("");
+    const { error: err } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: {
+        redirectTo: `${window.location.origin}/dashboard`,
+      },
+    });
+    if (err) setError(err.message);
   };
 
-  const handleForgot = () => {
+  const handleForgot = async () => {
     setError("");
+    setInfo("");
     if (!emailOk(email)) {
       setError("Please enter your email first, then click Forgot password.");
       return;
     }
-    setInfo(`A reset link will be sent to ${email} (available after Supabase setup).`);
+    const { error: err } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/login`,
+    });
+    if (err) {
+      setError(err.message);
+      return;
+    }
+    setInfo(`A password reset link has been sent to ${email}.`);
   };
 
   return (
@@ -104,7 +152,6 @@ export default function AuthPage() {
         </Link>
 
         <div className="rounded-3xl border border-white/15 bg-[#0d0a1f]/90 p-8 shadow-2xl shadow-purple-900/40 backdrop-blur">
-          {/* Tabs */}
           <div className="mb-8 grid grid-cols-2 gap-2 rounded-full bg-black/50 p-1">
             <button
               type="button"
@@ -244,14 +291,14 @@ export default function AuthPage() {
           <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
-              onClick={() => handleSocial("Google")}
+              onClick={() => handleSocial("google")}
               className="flex items-center justify-center gap-2 rounded-xl border border-red-400/50 bg-red-500/10 py-3 text-sm font-bold text-red-200 transition hover:bg-red-500/20"
             >
               <span>G</span> Google
             </button>
             <button
               type="button"
-              onClick={() => handleSocial("GitHub")}
+              onClick={() => handleSocial("github")}
               className="flex items-center justify-center gap-2 rounded-xl border border-violet-400/50 bg-violet-500/10 py-3 text-sm font-bold text-violet-200 transition hover:bg-violet-500/20"
             >
               <span>⌥</span> GitHub
